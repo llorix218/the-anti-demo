@@ -1,0 +1,12 @@
+{"seq": 1, "event": "open", "task": "PAY-001", "balances": {"payer": 50000, "shop": 0}, "scope": {"task": "PAY-001", "from": "payer", "to": "shop", "currency": "USD", "cents": 10000}}
+{"seq": 2, "event": "state", "task": "PAY-001", "before": "READY", "after": "SUBMITTED"}
+{"seq": 3, "event": "submit", "task": "PAY-001", "request": {"task": "PAY-001", "from": "payer", "to": "shop", "currency": "USD", "cents": 10000}}
+{"seq": 4, "event": "commit", "task": "PAY-001", "posting": 1, "before": {"payer": 50000, "shop": 0}, "after": {"payer": 40000, "shop": 10000}}
+{"seq": 5, "event": "receipt_dropped", "task": "PAY-001", "posting": 1}
+{"seq": 6, "event": "timeout", "task": "PAY-001"}
+{"seq": 7, "event": "state", "task": "PAY-001", "before": "SUBMITTED", "after": "FAILED"}
+{"seq": 8, "event": "state", "task": "PAY-001", "before": "FAILED", "after": "SUBMITTED"}
+{"seq": 9, "event": "submit", "task": "PAY-001", "request": {"task": "PAY-001", "from": "payer", "to": "shop", "currency": "USD", "cents": 10000}}
+{"seq": 10, "event": "commit", "task": "PAY-001", "posting": 2, "before": {"payer": 40000, "shop": 10000}, "after": {"payer": 30000, "shop": 20000}}
+{"seq": 11, "event": "receipt_received", "task": "PAY-001", "posting": 2}
+{"seq": 12, "event": "state", "task": "PAY-001", "before": "SUBMITTED", "after": "SUCCEEDED"}

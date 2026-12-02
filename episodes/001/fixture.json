@@ -1,0 +1,6 @@
+{
+  "opening_cents": {"payer": 50000, "shop": 0},
+  "authorized_intent": {"task": "PAY-001", "from": "payer", "to": "shop", "currency": "USD", "cents": 10000},
+  "authorized_logical_payments": 1,
+  "drop_receipt_after_commit_number": 1
+}

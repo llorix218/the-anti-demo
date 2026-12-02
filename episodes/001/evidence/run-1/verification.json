@@ -1,0 +1,9 @@
+{
+  "checks": "PASS",
+  "common_prefix_events": 6,
+  "fixture_sha256": "678c34f4de070f1fed98cd6aa84452a7a0e6488127a6c3dadd1b5749bd999080",
+  "trace_sha256": {
+    "retry": "59f9a34043a80e6d5d83adaf4fe813398fc6a26dcfd8a5b87f5daf1fab705be7",
+    "reconcile": "aa0135f12621f2e6d32eeaf517052cee7921c747197d02d053007055b246b713"
+  }
+}

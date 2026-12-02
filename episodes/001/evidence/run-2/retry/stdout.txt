@@ -1,0 +1,1 @@
+{"mode": "retry", "state": "SUCCEEDED", "balances": {"payer": 30000, "shop": 20000}, "postings": 2}

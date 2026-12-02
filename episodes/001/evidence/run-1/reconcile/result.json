@@ -1,0 +1,9 @@
+{
+  "mode": "reconcile",
+  "state": "SUCCEEDED",
+  "balances": {
+    "payer": 40000,
+    "shop": 10000
+  },
+  "postings": 1
+}
