@@ -12,7 +12,7 @@ respective rights holders. The MIT license grants no trademark or endorsement
 rights.
 
 The video, its soundtrack, preview images, and other visual assets under
-episodes/001/media/ are excluded from the MIT license. All rights in those
+episodes/001/media/ and assets/ are excluded from the MIT license. All rights in those
 materials are reserved to their respective rights holders. Their inclusion
 provides public access to this experiment. Requests to reuse, adapt, redistribute,
 or commercially use those materials should be directed to LLORIX.

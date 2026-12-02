@@ -68,7 +68,7 @@ SELECT name, cents FROM accounts ORDER BY name;
 
 Successful reconciliation depends on an intact, available, authoritative ledger and an exact operation match. This experiment tests one lost receipt after a successful commit, followed by a serial retry or a serial lookup. The experiment does not test concurrency, incomplete or misleading lookups, endpoint replacement, lost ledger continuity, crash recovery, real payment networks, or production operation.
 
-Accepted LLORIX Core uses a bounded operation profile whose supported operations do not admit this payment scenario. This episode runs its standalone model. Its results establish the behavior of the supplied code under the supplied fixture. They do not establish a Core payment capability or a production guarantee.
+At this episode's creation, the reviewed accepted implementation had a fixed sensor/read-only operation profile. That historical assessment motivated the standalone model. A current Owner-accepted non-production engineering baseline now exists. This public-repository upgrade performs no mainline engineering verification, so applicability of that baseline to payments requires separate evidence. This episode's results apply to its supplied independent model and fixture.
 
 ## Contact
 

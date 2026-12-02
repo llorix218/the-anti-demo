@@ -1,0 +1,36 @@
+name: Public experiment verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  episode-001:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Verify complete file set and original evidence
+        run: python -I -B verify.py
+      - name: Verify preserved release identity
+        run: python -I -B tools/check_history.py
+      - name: Reproduce both policies in a fresh directory
+        run: python -I -B episodes/001/run.py runs/ci-reproduction
+      - name: Compare new execution with public evidence
+        run: python -I -B verify.py --run runs/ci-reproduction
+      - name: Reject corrupted evidence in temporary copies
+        run: python -I -B tests/test_verification.py
