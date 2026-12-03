@@ -2,6 +2,8 @@
 
 An external action commits, but its response never reaches the caller. If the caller retries after the timeout, the same action can happen twice. Use this local fault harness to see whether your caller resends the action or preserves the unknown outcome.
 
+**[Watch the 26-second Episode 001 film](episodes/001/media/Episode-001.mp4)**
+
 ## Quickstart
 
 Prerequisite is Python 3.12 or later. From the extracted source or repository root, run one command. Use `python3` wherever your installation uses that name. The demo uses the standard library and runs offline.
@@ -27,6 +29,8 @@ python -I -B episodes/001/harness/probe.py --adapter episodes/001/harness/exampl
 ```
 
 The first exits 1 and the second exits 0. Adapter errors exit 2. These commands print JSON to stdout. Redirect it to a file for tooling.
+
+![Two simulated receipts for one payment instruction](episodes/001/media/Episode-001-preview.png)
 
 ## Try a local caller
 
@@ -72,4 +76,4 @@ The code, documentation, fixtures, and simulation evidence use the [MIT License]
 
 ## Independent verification services
 
-The free harness runs locally without an account or contact with LLORIX. LLORIX can discuss paid, case-specific offline verification under a separately agreed scope. [LLORIX independent verification services](https://www.llorix.com) · [Independent review contact details](https://github.com/llorix218/robot-release-check#reviewing-a-real-deployment)
+The free harness runs locally without an account or contact with LLORIX. LLORIX can discuss paid, case-specific offline verification under a separately agreed scope. [Independent verification services](https://github.com/llorix218/robot-release-check#reviewing-a-real-deployment) · [Email LLORIX](mailto:llorix218@gmail.com) · [LLORIX website](https://www.llorix.com)
