@@ -1,63 +1,75 @@
-# One payment. Charged twice.
+# The Anti-Demo · Episode 001
 
-**LLORIX THE ANTI-DEMO · Episode 001**
+An external action commits, but its response never reaches the caller. If the caller retries after the timeout, the same action can happen twice. Use this local fault harness to see whether your caller resends the action or preserves the unknown outcome.
 
-A simulated $100 payment commits successfully. Its receipt is lost. A caller treats the timeout as failure and retries the same instruction. The ledger records two payments.
+## Quickstart
 
-A second caller enters `UNKNOWN`, looks up the original operation, and confirms the existing posting. The ledger records one payment.
+Prerequisite is Python 3.12 or later. From the extracted source or repository root, run one command. Use `python3` wherever your installation uses that name. The demo uses the standard library and runs offline.
 
-**Independent reference model · Simulated environment · No real funds · Bounded, non-production experiment**
+```sh
+python -I -B episodes/001/harness/probe.py
+```
 
-![Two simulated receipts for one payment instruction](episodes/001/media/Episode-001-preview.png)
+```text
+Episode 001 | Synthetic commit, then lost response
+FAIL retry.py | commits=2 | outcome=succeeded
+  A repeat submission committed the same action again.
+  A lost response leaves the caller without a confirmed outcome.
+PASS keep_unknown.py | commits=1 | outcome=unknown
+Demo PASS | expected one failing caller and one passing caller
+```
 
-[Watch the 26-second film](episodes/001/media/Episode-001.mp4)
-· [Experiment and limitations](episodes/001/README.md)
-· [Raw execution evidence](episodes/001/evidence)
+`retry.py` intentionally fails the case. `keep_unknown.py` makes one submission and returns `unknown` on timeout. The overall demo exits 0 when both outcomes match those expectations. Run each caller individually to get a case-specific exit code. Add `--json` for the event sequence, commit count, outcome, and finding codes.
 
-| Caller strategy | Ledger postings | Payer balance | Merchant balance |
-| --- | --- | --- | --- |
-| Timeout → FAILED → retry | 2 × $100 | $500 → $400 → $300 | $0 → $100 → $200 |
-| Timeout → UNKNOWN → lookup | 1 × $100 | $500 → $400 | $0 → $100 |
+```sh
+python -I -B episodes/001/harness/probe.py --adapter episodes/001/harness/examples/retry.py --json
+python -I -B episodes/001/harness/probe.py --adapter episodes/001/harness/examples/keep_unknown.py --json
+```
 
-Both callers end in `SUCCEEDED`. Their ledgers tell different stories.
+The first exits 1 and the second exits 0. Adapter errors exit 2. These commands print JSON to stdout. Redirect it to a file for tooling.
 
-## Reproduce Episode 001
+## Try a local caller
 
-Use Python 3.12 or later. The experiment and verifier use the Python standard library. Run these commands from the repository root.
+Create `runs/my_caller.py` (create the `runs` directory first) with one entry point. Copy the example or route your own synthetic caller through the supplied callback.
+
+```python
+def call(submit):
+    try:
+        submit()
+    except TimeoutError:
+        return "unknown"
+    return "succeeded"
+```
+
+```sh
+python -I -B episodes/001/harness/probe.py --adapter runs/my_caller.py --json
+```
+
+Use a trusted local Python file and a synchronous caller. `submit()` takes no arguments and represents the same synthetic action every time. Its first call increments the mock's commit counter, then raises `TimeoutError`. Any later call increments the same counter and returns normally. The caller returns `"unknown"`, `"succeeded"`, or `"failed"`. The test passes when the lost response occurs, only one effect commits, and the caller reports `"unknown"`. The adapter runs with your Python process permissions. Use it with local mocks and keep connections to real services out of the adapter.
+
+## Original experiment and evidence
+
+The [original Episode 001](episodes/001/README.md) uses a local SQLite ledger to illustrate a simulated payment. The retry run creates two postings. The lookup run observes a single posting in the intact ledger. See the [original film](episodes/001/media/Episode-001.mp4), [recorded evidence](episodes/001/evidence), and [original public release commit](https://github.com/llorix218/the-anti-demo/tree/320d5383de4b89fb37162f11bc5684da7b513d33).
+
+To verify the release files and reproduce the original experiment, use a fresh output directory each time. The comparison checks trace and summary bytes and logical database contents.
 
 ```sh
 python -I -B verify.py
 python -I -B episodes/001/run.py runs/episode-001
 python -I -B verify.py --run runs/episode-001
+python -I -B episodes/001/harness/test_probe.py -v
 ```
 
-The run directory must be new. Use a different name for subsequent runs. The experiment starts two isolated child processes with separate SQLite ledgers, then checks the common fault trace, submissions, state transitions, postings, lookup result, and balances.
+The release verifier checks the exact file set as well as hashes. Keep custom adapters and outputs under `runs/` or outside the checkout.
 
-The final command compares the fresh run with the published evidence. Success prints `PASS` and exits with status 0. A mismatch exits with status 1.
+## What a pass means
 
-## Evidence
-
-The repository includes the original experiment source, shared input fixture, two recorded runs, JSONL event logs, result summaries, SQLite ledgers, and the MP4 and preview image.
-
-`SHA256SUMS.txt` binds every public file except itself. The verifier checks the exact file set as well as file contents. Local `.git/` metadata and the designated `runs/` output directory are excluded. File hashes support integrity checking when obtained through a trusted channel.
-
-## Scope
-
-The endpoint is an in-process simulator backed by local SQLite. It accepts repeated submissions with the same task ID. The injected fault drops the first receipt after the ledger transaction commits.
-
-Reconciliation reads the intact authoritative ledger using the original task, source, destination, currency, and amount. One matching committed posting permits the caller to move from `UNKNOWN` to `SUCCEEDED`.
-
-This episode provides evidence for this specific fault and these two caller policies. It covers a local, serial experiment with an available ledger. Production payment systems, concurrent writers, unreliable status lookup, delayed execution, crashes during reconciliation, adversarial evidence, and global exactly-once guarantees are outside its tested scope.
-
-The code is an independently implemented reference model. Accepted LLORIX Core has a bounded operation profile that does not admit this payment scenario. No Core runtime executes in this experiment. The original source is preserved without importing internal code.
+The caller preserved uncertainty and avoided a second effect in one serial, in-process synthetic case. The mock counter resets on each run. This harness covers the caller's immediate timeout decision. Recovery, status lookup, reconciliation, authority, crashes, concurrency, real transports, and exactly-once delivery are outside this harness. The original experiment has its own narrower SQLite assumptions. These results provide local synthetic evidence only. They establish no production behavior and use no LLORIX Core runtime.
 
 ## License and media rights
 
-The experiment code, documentation, input fixture, and simulation evidence are
-available under the [MIT License](LICENSE). LLORIX brand rights and the video,
-soundtrack, preview image, and other visual assets have separate reserved rights
-described in [Rights and licensing scope](RIGHTS.md).
+The code, documentation, fixtures, and simulation evidence use the [MIT License](LICENSE). The LLORIX brand and media have separate reserved rights. [Rights and licensing scope](RIGHTS.md)
 
-## Independent Verification
+## Independent verification services
 
-For commercial cooperation and independent verification inquiries, visit [Independent Verification — LLORIX](https://www.llorix.com).
+The free harness runs locally without an account or contact with LLORIX. LLORIX can discuss paid, case-specific offline verification under a separately agreed scope. [LLORIX independent verification services](https://www.llorix.com) · [Independent review contact details](https://github.com/llorix218/robot-release-check#reviewing-a-real-deployment)
